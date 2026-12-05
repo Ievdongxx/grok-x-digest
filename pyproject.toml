@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-x-digest"
+version = "0.1.0"
+description = "Turn a topic into a structured digest of X discussion via the Grok Build CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+grok-x-digest = "grok_x_digest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
