@@ -8,11 +8,11 @@
 
 给一个话题，grok-x-digest 会调用 Grok Build CLI 的 `x_search` 工具搜索 X（Twitter）上的真实讨论，并整理成一份带原文链接的结构化 Markdown 摘要：核心观点、代表性帖子、情绪倾向，一眼看完。
 
-## Why / 为什么做这个
+## Why I built this / 为什么做这个
 
-Content research on X usually means doom-scrolling search results. This tool compresses that into one command: ask a question, get a sourced digest you can quote, share, or build on.
+I research topics on X almost every day for my creator work — a new AI tool drops, and I want to know what people who actually tried it think, not what the launch post says. I used to scroll search results and lose the good posts. Then I noticed I was asking Grok to run the same search for me by hand, every day, and just reading its summary. This tool is that habit, saved as a command. Its first real job was researching the Grok for Builders program itself — that digest is in `examples/`.
 
-做内容研究时，在 X 上搜话题往往要刷半天。这个工具把流程压缩成一条命令：输入话题，拿到一份有出处、可引用的摘要。
+我每天都要在 X 上查东西：新出的 AI 工具值不值得用、价格有没有坑、真实用户怎么说。以前是自己刷搜索结果，刷过的好帖子回头就找不到。后来发现我其实天天在手动让 Grok 帮我搜、帮我总结，干脆把这个动作存成了一条命令。它的第一份正式工作，就是调研 Grok for Builders 这个计划本身 — 成品在 `examples/` 里躺着。
 
 ## Requirements / 环境要求
 
@@ -40,15 +40,34 @@ python -m grok_x_digest "Grok for Builders" --lang en --out builders.md
 
 ## Output / 输出示例
 
-See [`examples/`](examples/) for real digests generated with this tool.
+See [`examples/`](examples/) for real digests generated with this tool. An excerpt from an actual run (topic: "Grok for Builders", unedited):
 
-摘要包含四部分：**一句话结论**、**核心观点**（3–5 条）、**代表性帖子**（含链接）、**情绪与争议点**。
+摘要包含四部分：**一句话结论**、**核心观点**（3–5 条）、**代表性帖子**（含链接）、**情绪与争议点**。下面是真实运行输出的节选（话题：Grok for Builders，未编辑）：
+
+> # TL;DR
+> xAI's Grok for Builders opened applications around 4 Dec 2026, and discussion is a rush to apply for free Ultra plus early access, mixed with doubts about duration, who qualifies, and how well Grok Build actually codes.
+>
+> # Representative posts
+> - **eric zakariasson (@ericzakariasson)** — Fri, 04 Dec 2026 — Launch: Grok for Builders for builders, developers, and open-source maintainers; tokens, early access, and a direct line to the team. https://x.com/ericzakariasson/status/2128904992685973913
+> - **void🪐 (@NsikakX)** — Sat, 05 Dec 2026 — After three days with Grok Build: gets jobs done but struggles on complex work, poor debugging, hallucinated fixes. https://x.com/NsikakX/status/2129186471252812259
 
 ## How it works / 原理
 
 The CLI builds a constrained prompt for the Grok Build CLI: use only the `x_search` tool, read-only, and return the digest in a fixed structure. No API key of your own is needed — it runs on your existing Grok login.
 
 本工具不调用付费 API，而是复用你已登录的 Grok Build CLI：构造一个受约束的提示词（只用 `x_search`、只读、固定输出结构），再把结果落成 Markdown 文件。
+
+## Limitations / 局限
+
+- It needs the Grok Build CLI installed and logged in on your machine. There is no hosted version and no API-key mode.
+- The digest is only as good as what `x_search` finds. Quiet topics produce thin digests; the tool says so instead of inventing posts to fill the page.
+- It organises what people said. It does not fact-check them — a confident post and a correct post look the same in a summary.
+- Personal project, built for one person's workflow. Not affiliated with xAI or X.
+
+- 必须在本机装好并登录 Grok Build CLI，没有托管版，也没有 API key 模式。
+- 摘要质量取决于 `x_search` 能搜到什么。冷门话题就只有薄薄一份，它会如实写"没找到"，不会编帖子凑数。
+- 它整理的是"大家怎么说"，不负责核实对错 — 说得自信和说得对，在摘要里长得一样。
+- 个人项目，按一个人的工作流做的，与 xAI 和 X 无关。
 
 ## How this was built / 这个项目是怎么造出来的
 
@@ -58,18 +77,9 @@ This repo is itself a product of the workflow it runs on: an orchestrator wrote 
 
 ## The workbench model / 背后的工作台模式
 
-This repo is one work product of a **Supervisor–Worker workbench**: a human commander gives orders in plain language; an orchestrator turns them into written, verifiable task specs; worker agents from *different vendors* execute; a different vendor's model cross-reviews; the orchestrator verifies before anything is delivered. The kit form of this workflow — charter template, spec template, review checklist, dispatch scripts, and this project's full trace as a case study — lives in the sibling repo **ai-workbench-kit**.
+This project was produced by a small multi-model workflow — a human commanding from a phone, an orchestrator writing specs, Grok Build building, Codex reviewing — that I now use for most of my projects. It is written up as a reusable kit in the sibling repo **ai-workbench-kit**, with this project's full trace as the case study. The short version of what makes it different: the seats are different vendors' models, so they don't share blind spots; everything runs on subscriptions I already have, so there are no API bills; and anything public — publishing, submitting, paying — waits for my explicit go-ahead. It is not a world first, and the kit's README says so plainly.
 
-What is actually different about running work this way:
-
-- **Genuinely heterogeneous review** — the seats are three different vendors' models (e.g. Grok builds, Codex reviews), not one model wearing three role prompts, so blind spots are not shared.
-- **Zero API fees** — every seat runs on subscriptions the commander already has, driven through their CLIs. No metered API key is required at any step.
-- **A human gate by design** — publishing, submitting, paying, and account actions always wait for the commander's explicit approval; no agent can decide them alone.
-- **Auditable trace** — spec, raw output, and review verdict are filed per task, so a delivery can be checked after the fact instead of trusted.
-
-Honest positioning: none of this is a world first. LangGraph, CrewAI, and AutoGen are mature multi-agent frameworks, and CLI orchestrators such as awslabs/cli-agent-orchestrator, topology-loop, and mco are more engineered than this workflow. The difference is the seat it is built for — one person, often commanding from a phone, running research, writing, and everyday business through the same pattern, with a playbook in Chinese — not a claim of technical superiority.
-
-本仓库是 **Supervisor–Worker（调度员—执行席位）工作台** 的一个产物：指挥官用自然语言下令，调度员把命令写成可验收的任务书，不同厂商的 agent 分工执行，再由另一家模型交叉复核，调度员验货后才交付。这套流程的工具包形态（章程模板、任务书模板、审查清单、派工脚本，以及本项目的完整留痕案例）在姊妹仓库 **ai-workbench-kit**。它的真实差异点：三家异构模型互审而非同一模型换提示词；全程复用已开订阅、零 API 费；发布/提交/付款等外发动作永远有人工闸门；每个任务留痕可审计。同时诚实说明：这不是首创——LangGraph、CrewAI、AutoGen 是成熟框架，awslabs/cli-agent-orchestrator、topology-loop、mco 等 CLI 编排项目工程上更成熟；本模式的差异在场景（个人创作者、手机指挥、非代码任务、中文 playbook），不在技术优越性。
+这个项目是我现在做大多数项目的固定班子造的：人在手机上指挥，调度员写任务书，Grok Build 施工，Codex 审查。整套流程（含本项目的完整留痕）整理在姊妹仓库 **ai-workbench-kit**。差异一句话：席位是不同厂商的模型，盲区不重合；全程跑已有订阅，零 API 账单；所有对外动作都等我本人点头。不是首创，kit 的 README 里写得很清楚。
 
 ## License
 
