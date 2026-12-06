@@ -1,8 +1,8 @@
 # grok-x-digest
 
-> Built with Grok Build: it was specced, implemented and end-to-end tested through the Grok Build CLI, then independently reviewed by Codex. More in [How this was built](#how-this-was-built--%E8%BF%99%E4%B8%AA%E9%A1%B9%E7%9B%AE%E6%98%AF%E6%80%8E%E4%B9%88%E9%80%A0%E5%87%BA%E6%9D%A5%E7%9A%84).
+> Built with Grok Build: the code was written and end-to-end tested through the Grok Build CLI, working from a spec by an orchestrator, then independently reviewed by Codex. More in [How this was built](#how-this-was-built--%E8%BF%99%E4%B8%AA%E9%A1%B9%E7%9B%AE%E6%98%AF%E6%80%8E%E4%B9%88%E9%80%A0%E5%87%BA%E6%9D%A5%E7%9A%84).
 >
-> 用 Grok Build 造的。任务书、代码、端到端测试，都是靠 Grok Build CLI 做出来的，最后让 Codex 独立审了一遍。怎么造的，看下面「这个项目是怎么造出来的」。
+> 用 Grok Build 造的。任务书出自调度员，代码和端到端测试是靠 Grok Build CLI 做出来的，最后让 Codex 独立审了一遍。怎么造的，看下面「这个项目是怎么造出来的」。
 
 Give it a topic, get back a structured digest of what people on X are actually saying. Grok Build's `x_search` does the searching.
 
